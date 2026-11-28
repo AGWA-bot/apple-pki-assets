@@ -49,7 +49,8 @@ Each certificate is preceded by one line of JSON:
   keys: `issued_not_before`, `issued_not_after` (certificates must be issued
   inside this window), `permitted_uses` (from `server_auth`, `client_auth`,
   `email`, `code_signing`, `time_stamping`), `known_intermediates_only`,
-  `require_ct`, `allowlist`.
+  `require_ct`, `allowlist`, `name_constraints` (the database flags the CA as
+  name constrained; no snapshot has set this so far).
 
 Certificates are sorted by SHA-256 fingerprint. Limits that Apple places on
 intermediate CAs are not represented, since only anchors are listed.

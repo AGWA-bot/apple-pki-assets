@@ -73,6 +73,7 @@ VALID_KNOWN_ONLY = 1 << 2
 VALID_REQUIRE_CT = 1 << 3
 VALID_ALLOWLIST = 1 << 4
 VALID_DATE_CONSTRAINTS = 1 << 7
+VALID_NAME_CONSTRAINTS = 1 << 8
 VALID_POLICY_CONSTRAINTS = 1 << 9
 
 # Policy identifiers in a group's policy constraints (SecRevocationDb.h).
@@ -256,6 +257,10 @@ class ValidDatabase:
             out["require_ct"] = True
         if flags & VALID_ALLOWLIST:
             out["allowlist"] = True
+        if flags & VALID_NAME_CONSTRAINTS:
+            # Only the flag is reported: no snapshot has used it so far, and
+            # Apple's published code does not store the constraints themselves.
+            out["name_constraints"] = True
         return out or None
 
     @staticmethod
