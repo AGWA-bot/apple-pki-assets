@@ -14,8 +14,12 @@ and unpacks them, and commits the result:
     pallas/<asset type>/<id>/           its contents
     .../<name>.dmg.contents/            contents of a disk image in the asset
 
+    .../certsTable.data.certs/          the root certificates, one .cer each
+
 The trust store asset wraps its files (anchors, version and policy plists) in
-an APFS disk image, so the workflow runs on macOS and copies them out.
+an APFS disk image, so the workflow runs on macOS and copies them out. The
+root certificates in it are packed into a single `certsTable.data`;
+`splitcerts.py` writes them out individually, named by SHA-256 fingerprint.
 
 The downloader is the Go program in `macospki/`. It pins Apple's root
 certificates, verifies the signature on Pallas's response and the digest of

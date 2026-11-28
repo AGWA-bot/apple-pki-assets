@@ -51,6 +51,11 @@ jobs:
             find "$dmg.contents" -type f | sort | head -40
             find "$dmg.contents" -name AssetVersion.plist -exec plutil -p {} \;
           done
+      - name: Split certificate tables
+        run: |
+          # The roots are packed into certsTable.data; write each one out as
+          # its own .cer file.
+          find pallas -name certsTable.data -print0 | xargs -0 python3 splitcerts.py
       - name: Commit
         run: |
           git config user.name "AGWA-bot"
