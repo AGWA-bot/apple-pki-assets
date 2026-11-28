@@ -26,8 +26,8 @@ object:
                   (certificates/constraints.json)
     ev_oids       Extended Validation policies the root may issue under
                   (certificates/EVRoots.json or evroot.config; system only)
-    constraints   limits from the valid database snapshot of the same tag,
-                  or null when there are none
+    constraints   the certificate's entry in the valid database snapshot of
+                  the same tag, or null when it has none
 
 blocked.pem and distrusted.pem list certificates Apple refuses. They are NOT
 trust anchors.
@@ -224,7 +224,12 @@ class ValidDatabase:
         return row[0] if row else None
 
     def constraints(self, digest):
-        """Returns the limits on a CA certificate, identified by SHA-256, or None."""
+        """Returns the database's entry for a CA certificate, or None.
+
+        The certificate is identified by its SHA-256 digest. The result always
+        has the raw "flags" bitmask; the other keys spell out the flags that
+        restrict the CA.
+        """
         row = self.db.execute(
             "SELECT groupid FROM issuers WHERE issuer_hash=?",
             (bytes.fromhex(digest),)).fetchone()
@@ -234,7 +239,7 @@ class ValidDatabase:
         flags = self.db.execute(
             "SELECT flags FROM groups WHERE groupid=?", (groupid,)).fetchone()[0] or 0
 
-        out = {}
+        out = {"flags": flags}
         if flags & VALID_DATE_CONSTRAINTS and self.has_dates:
             dates = self.db.execute(
                 "SELECT notbefore, notafter FROM dates WHERE groupid=?",
@@ -261,7 +266,7 @@ class ValidDatabase:
             # Only the flag is reported: no snapshot has used it so far, and
             # Apple's published code does not store the constraints themselves.
             out["name_constraints"] = True
-        return out or None
+        return out
 
     @staticmethod
     def _date(seconds):

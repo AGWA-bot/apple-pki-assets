@@ -38,19 +38,37 @@ below.
 
 Each certificate is preceded by one line of JSON:
 
-    {"policy_oids":[],"ev_oids":["2.23.140.1.1"],"constraints":{"permitted_uses":["server_auth","client_auth"]}}
+    {"policy_oids":[],"ev_oids":["2.23.140.1.1"],"constraints":{"flags":513,"permitted_uses":["server_auth","client_auth"]}}
     -----BEGIN CERTIFICATE-----
     ...
 
 - `policy_oids`: Apple policy OIDs the anchor is limited to in this section.
   For a system root an empty list means no such limit.
 - `ev_oids`: Extended Validation policy OIDs the root may issue under.
-- `constraints`: limits from the valid database snapshot, or `null`. Possible
-  keys: `issued_not_before`, `issued_not_after` (certificates must be issued
-  inside this window), `permitted_uses` (from `server_auth`, `client_auth`,
-  `email`, `code_signing`, `time_stamping`), `known_intermediates_only`,
-  `require_ct`, `allowlist`, `name_constraints` (the database flags the CA as
-  name constrained; no snapshot has set this so far).
+- `constraints`: the certificate's entry in the valid database snapshot, or
+  `null` when it has none. `flags` is always present and is the database's raw
+  bitmask for the CA. The other keys appear only when they apply:
+  `issued_not_before`, `issued_not_after` (certificates must be issued inside
+  this window), `permitted_uses` (from `server_auth`, `client_auth`, `email`,
+  `code_signing`, `time_stamping`), `known_intermediates_only`, `require_ct`,
+  `allowlist`, `name_constraints` (the database flags the CA as name
+  constrained; no snapshot has set this so far).
+
+  Flag bits, as defined in Apple's `SecRevocationDb.c`:
+
+  | Bit | Name | Meaning |
+  |---|---|---|
+  | 0x001 | Complete | the database has all revocation info for this CA |
+  | 0x002 | CheckOCSP | certificates from this CA must be checked by OCSP |
+  | 0x004 | KnownOnly | any CA under this one must be in the database |
+  | 0x008 | RequireCT | all certificates from this CA must have SCTs |
+  | 0x010 | Allowlist | the entry lists valid certificates |
+  | 0x020 | NoCACheck | no OCSP check needed to accept (deprecated) |
+  | 0x040 | Overridable | the trust failure can be overridden |
+  | 0x080 | DateConstraints | the CA has not-before or not-after limits |
+  | 0x100 | NameConstraints | the CA has name constraints |
+  | 0x200 | PolicyConstraints | the CA has policy (usage) limits |
+  | 0x400 | NoCAv2Check | no OCSP check needed to accept |
 
 Certificates are sorted by SHA-256 fingerprint. Limits that Apple places on
 intermediate CAs are not represented, since only anchors are listed.
