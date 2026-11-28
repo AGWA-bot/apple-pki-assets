@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "security_certificates": "55093.260.2",
+  "trust_store_version": 2018121000,
+  "valid_db": {
+    "generation": null,
+    "version": 82
+  },
+  "source": {
+    "repository": "https://github.com/apple-oss-distributions/security_certificates",
+    "tag": "security_certificates-55093.260.2",
+    "commit": "967ec941f85ed6d74ff9027358c56923d9784794"
+  }
+}

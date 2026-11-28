@@ -1,7 +1,58 @@
 # apple-pki-assets
 
 Apple's PKI trust assets (the root certificate trust store and related
-files), collected from two places by GitHub Actions workflows.
+files), collected from three places by GitHub Actions workflows.
+
+## Trust store history (`security_certificates/`)
+
+One directory per release of Apple's open source
+[security_certificates](https://github.com/apple-oss-distributions/security_certificates)
+project, from macOS 10.14 on, named after the project version. That version
+identifies both the trust store and the snapshot of Apple's revocation
+("valid") database it was released with. `latest.txt` names the directory with
+the newest trust store.
+
+    security_certificates/latest.txt
+    security_certificates/<version>/VERSION.json
+    security_certificates/<version>/<section>.pem
+
+`VERSION.json` gives the trust store version, the valid database generation
+and version, and the source tag and commit.
+
+| File | Contents |
+|---|---|
+| `system.pem` | Root CAs (`certificates/roots`) |
+| `platform.pem` | Apple's own anchors, each limited to specific policies (macOS 26+) |
+| `custom.pem` | Anchors trusted for a narrow purpose only (macOS 15.4+) |
+| `test-system.pem`, `test-platform.pem`, `test-custom.pem` | Apple's test anchors (macOS 26+) |
+| `blocked.pem` | Certificates whose keys Apple blocks (up to macOS 15) |
+| `distrusted.pem` | Certificates Apple distrusts (up to macOS 12) |
+
+**`blocked.pem` and `distrusted.pem` are not trust anchors**, and the other
+files are not interchangeable: do not load every `.pem` here as a CA bundle.
+`system.pem` itself contains roots with restrictions, described by the JSON
+below.
+
+Each certificate is preceded by one line of JSON:
+
+    {"policy_oids":[],"ev_oids":["2.23.140.1.1"],"constraints":{"permitted_uses":["server_auth","client_auth"]}}
+    -----BEGIN CERTIFICATE-----
+    ...
+
+- `policy_oids`: Apple policy OIDs the anchor is limited to in this section.
+  For a system root an empty list means no such limit.
+- `ev_oids`: Extended Validation policy OIDs the root may issue under.
+- `constraints`: limits from the valid database snapshot, or `null`. Possible
+  keys: `issued_not_before`, `issued_not_after` (certificates must be issued
+  inside this window), `permitted_uses` (from `server_auth`, `client_auth`,
+  `email`, `code_signing`, `time_stamping`), `known_intermediates_only`,
+  `require_ct`, `allowlist`.
+
+Certificates are sorted by SHA-256 fingerprint. Limits that Apple places on
+intermediate CAs are not represented, since only anchors are listed.
+
+`update_security_certificates.py` builds the snapshots, and the
+`update-security-certificates` workflow runs it daily to pick up new tags.
 
 ## From Pallas (`pallas/`)
 
