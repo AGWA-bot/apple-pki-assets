@@ -12,6 +12,10 @@ and unpacks them, and commits the result:
     pallas/<asset type>/assets.json     the server's listing (nonces removed)
     pallas/<asset type>/<id>.aar|.zip   the archive as served
     pallas/<asset type>/<id>/           its contents
+    .../<name>.dmg.contents/            contents of a disk image in the asset
+
+The trust store asset wraps its files (anchors, version and policy plists) in
+an APFS disk image, so the workflow runs on macOS and copies them out.
 
 The downloader is the Go program in `macospki/`. It pins Apple's root
 certificates, verifies the signature on Pallas's response and the digest of

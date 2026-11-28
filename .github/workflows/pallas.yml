@@ -6,7 +6,9 @@ permissions:
   contents: write
 jobs:
   download:
-    runs-on: ubuntu-latest
+    # macOS, because the trust store asset is an APFS disk image and only
+    # macOS can mount it.
+    runs-on: macos-26
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -28,6 +30,24 @@ jobs:
           for f in pallas/*/assets.json; do
             jq 'del(.Nonce, .PallasNonce, .SessionId)' "$f" > "$f.tmp"
             mv "$f.tmp" "$f"
+          done
+      - name: Unpack disk images
+        run: |
+          # The trust store itself (anchors, plists) is inside a disk image in
+          # the asset. Copy its contents out next to it.
+          mnt="$RUNNER_TEMP/mnt"
+          find pallas -name '*.dmg' -print0 | while IFS= read -r -d '' dmg; do
+            echo "== $dmg"
+            mkdir -p "$mnt"
+            hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$dmg" </dev/null
+            mkdir "$dmg.contents"
+            sudo cp -R "$mnt"/. "$dmg.contents"/
+            hdiutil detach "$mnt" </dev/null
+            sudo chown -R "$(id -u):$(id -g)" "$dmg.contents"
+            chmod -R u+rwX "$dmg.contents"
+            rm -rf "$dmg.contents"/.fseventsd "$dmg.contents"/.Trashes "$dmg.contents"/.Spotlight-V100
+            find "$dmg.contents" -type f | sort | head -40
+            find "$dmg.contents" -name AssetVersion.plist -exec plutil -p {} \;
           done
       - name: Commit
         run: |
