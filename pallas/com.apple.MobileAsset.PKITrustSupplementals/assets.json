@@ -1,0 +1,52 @@
+{
+  "LegacyXmlUrl": "",
+  "PostingDate": "2026-11-03",
+  "Transformations": {
+    "_Measurement": "data",
+    "SEPDigest": "data",
+    "RSEPDigest": "data",
+    "_Measurement-SHA256": "data"
+  },
+  "Assets": [
+    {
+      "_UnarchivedSize": 77824,
+      "_CompatibilityVersion": 1,
+      "__RelativePath": "com_apple_MobileAsset_PKITrustSupplementals/bd9828c09b7f9934dcb6443c0b46ae2237a780ce.zip",
+      "Build": "10M14121",
+      "_MeasurementAlgorithm": "SHA-1",
+      "_CompressionAlgorithm": "zip",
+      "__CanUseLocalCacheServer": true,
+      "_ContentVersion": 33,
+      "__BaseURL": "https://updates.cdn-apple.com/MobileAssets2026/mobileassets/142-29262/CF4FAA99-7BA7-48F5-9EE9-1924F7A50131/",
+      "_IsZipStreamable": true,
+      "_DownloadSize": 24693,
+      "TrainName": "Clearwater",
+      "AssetType": "com.apple.MobileAsset.PKITrustSupplementals",
+      "_Measurement": "tmfeW0idlrRmIwxvEGTlPfRLftU=",
+      "_MasteredVersion": "14121",
+      "__override_dupe__": true,
+      "Ramp": false
+    },
+    {
+      "_UnarchivedSize": 77824,
+      "_CompatibilityVersion": 2,
+      "__RelativePath": "com_apple_MobileAsset_PKITrustSupplementals/1304e881df32cdd59b5b801039ef52639858d481.zip",
+      "Build": "10M14121",
+      "_MeasurementAlgorithm": "SHA-1",
+      "_CompressionAlgorithm": "zip",
+      "__CanUseLocalCacheServer": true,
+      "_ContentVersion": 1014,
+      "__BaseURL": "https://updates.cdn-apple.com/MobileAssets2026/mobileassets/142-29262/CF4FAA99-7BA7-48F5-9EE9-1924F7A50131/",
+      "_IsZipStreamable": true,
+      "_DownloadSize": 24696,
+      "TrainName": "Clearwater",
+      "AssetType": "com.apple.MobileAsset.PKITrustSupplementals",
+      "_Measurement": "owyfS1XOlrEAOxXj/RN0zIcSsko=",
+      "_MasteredVersion": "14121",
+      "__override_dupe__": true,
+      "Ramp": false
+    }
+  ],
+  "AssetSetId": "5f7c5a49-7590-42cd-8315-370c9be8cebc",
+  "AssetAudience": "02d8e57e-dd1c-4090-aa50-b4ed2aef0062"
+}

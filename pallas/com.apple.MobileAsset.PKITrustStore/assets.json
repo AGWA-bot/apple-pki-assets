@@ -1,0 +1,75 @@
+{
+  "LegacyXmlUrl": "",
+  "PostingDate": "2026-11-03",
+  "Transformations": {
+    "_Measurement": "data",
+    "SEPDigest": "data",
+    "RSEPDigest": "data",
+    "_Measurement-SHA256": "data"
+  },
+  "Assets": [
+    {
+      "ArchiveDecryptionKey": "BO38rrG/mae82P/NU/4wsmL6BCz6bBITaOPa7wx5lLA=",
+      "ArchiveID": "1nMkyfpN6fXDPqhNU6XcBtLhQAwCKadJhmPTF1fR0as=",
+      "AssetFormat": "AppleArchive",
+      "AssetSpecifier": "PKITrustStore",
+      "AssetType": "com.apple.MobileAsset.PKITrustStore",
+      "AssetVersion": "1.0.1.11.6270,0",
+      "AssetVersionInfo": {
+        "AssetVersionGroup": 0,
+        "AssetVersionLong": "1.0.1.11.6270,0",
+        "AssetVersionTuple": "1.0.1.11.6270",
+        "BuildVersionTuple": "11.13.6270",
+        "BundleVersionTuple": "1.0.1"
+      },
+      "Build": "11M6270",
+      "ContentVersion": 2024051501,
+      "_CompressionAlgorithm": "AppleArchive",
+      "_DownloadSize": 262144,
+      "_IsMAAutoAsset": true,
+      "_Measurement": "JRyMwJAqVepeX8zRVTigyZEP57w=",
+      "_MeasurementAlgorithm": "SHA-1",
+      "_OSVersionCompatibilities": {
+        "Apple TV": {
+          "_MinOSVersion": "18.0"
+        },
+        "Apple Vision": {
+          "_MinOSVersion": "2.0"
+        },
+        "Apple Watch": {
+          "_MinOSVersion": "11.0"
+        },
+        "HomePod": {
+          "_MinOSVersion": "18.0"
+        },
+        "Mac": {
+          "_MinOSVersion": "15.0"
+        },
+        "iPad": {
+          "_MinOSVersion": "18.0"
+        },
+        "iPad Simulator": {
+          "_MinOSVersion": "18.0"
+        },
+        "iPhone": {
+          "_MinOSVersion": "18.0"
+        },
+        "iPhone Simulator": {
+          "_MinOSVersion": "18.0"
+        }
+      },
+      "_PreSoftwareUpdateAssetStaging": true,
+      "_UnarchivedSize": 4313088,
+      "__AssetDefaultGarbageCollectionBehavior": "NeverCollected",
+      "__BaseURL": "https://updates.cdn-apple.com/2024/mobileassets/044-07725/D62F1973-524C-43DF-87AC-C400887838FB/",
+      "__CanUseLocalCacheServer": true,
+      "__ContainsCryptexContents": true,
+      "__RelativePath": "com_apple_MobileAsset_PKITrustStore/12725A68-D128-4DA4-8291-6BCAC2B8FF5E.aar",
+      "__RequiresPersonalization": true,
+      "__override_dupe__": true,
+      "Ramp": false
+    }
+  ],
+  "AssetSetId": "37cd5361-a183-4be3-8ff6-8093e51003de",
+  "AssetAudience": "02d8e57e-dd1c-4090-aa50-b4ed2aef0062"
+}
