@@ -1,0 +1,9 @@
+Source: iPad_10.2_2020_26.7.3_23H131_Restore.ipsw
+Version: 26.7.3 (23H131)
+
+141-71875-030.dmg/System/Library/Security/Certificates.bundle/AssetVersion.plist
+    {
+      "MobileAssetContentVersion" => 1013
+      "PKITrustStoreAssetsVersion" => "1.2.9"
+      "VersionNumber" => 2026062400
+    }
