@@ -69,11 +69,7 @@ UNTRUSTED_SECTIONS = {"blocked", "distrusted"}
 EV_SECTIONS = {"system", "test-system"}
 
 # Flags of a group in the valid database (SecRevocationDb.c).
-VALID_KNOWN_ONLY = 1 << 2
-VALID_REQUIRE_CT = 1 << 3
-VALID_ALLOWLIST = 1 << 4
 VALID_DATE_CONSTRAINTS = 1 << 7
-VALID_NAME_CONSTRAINTS = 1 << 8
 VALID_POLICY_CONSTRAINTS = 1 << 9
 
 # Policy identifiers in a group's policy constraints (SecRevocationDb.h).
@@ -227,8 +223,8 @@ class ValidDatabase:
         """Returns the database's entry for a CA certificate, or None.
 
         The certificate is identified by its SHA-256 digest. The result always
-        has the raw "flags" bitmask; the other keys spell out the flags that
-        restrict the CA.
+        has the raw "flags" bitmask; the other keys hold the dates and uses
+        that the date and policy constraint flags refer to.
         """
         row = self.db.execute(
             "SELECT groupid FROM issuers WHERE issuer_hash=?",
@@ -256,16 +252,6 @@ class ValidDatabase:
             if blob:
                 # A count followed by that many policy identifiers.
                 out["permitted_uses"] = [VALID_POLICIES[p] for p in blob[1:1 + blob[0]]]
-        if flags & VALID_KNOWN_ONLY:
-            out["known_intermediates_only"] = True
-        if flags & VALID_REQUIRE_CT:
-            out["require_ct"] = True
-        if flags & VALID_ALLOWLIST:
-            out["allowlist"] = True
-        if flags & VALID_NAME_CONSTRAINTS:
-            # Only the flag is reported: no snapshot has used it so far, and
-            # Apple's published code does not store the constraints themselves.
-            out["name_constraints"] = True
         return out
 
     @staticmethod
