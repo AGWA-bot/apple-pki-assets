@@ -1,0 +1,46 @@
+# Extracts the PKI trust assets from an Apple firmware image and commits them.
+name: extract-pki-assets
+on:
+  workflow_dispatch:
+    inputs:
+      ipsw_url:
+        description: URL of the IPSW on Apple's CDN
+        default: https://updates.cdn-apple.com/2026FallFCS/e893ab09-eb10-41d6-9587-ab2fab870365/iPad_10.2_2020_26.7.3_23H131_Restore.ipsw
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make room for the disk images
+        run: |
+          df -h /
+          free_gb=$(df -g / | awk 'NR==2 {print $4}')
+          if [ "$free_gb" -lt 20 ]; then
+            # Nothing here needs Xcode or the simulators.
+            [ -d /Library/Developer/CommandLineTools ] && sudo xcode-select -s /Library/Developer/CommandLineTools
+            sudo rm -rf /Applications/Xcode*.app /Library/Developer/CoreSimulator/Caches "$HOME/Library/Developer/CoreSimulator" || true
+            df -h /
+          fi
+      - name: Install ipsw
+        run: |
+          brew install blacktop/tap/ipsw
+          ipsw version
+      - name: Extract PKI assets
+        env:
+          IPSW_URL: ${{ inputs.ipsw_url }}
+        run: ./extract.sh "$IPSW_URL"
+      - name: Commit
+        run: |
+          git config user.name "AGWA-bot"
+          git config user.email "326252740+AGWA-bot@users.noreply.github.com"
+          git add assets
+          if git diff --cached --quiet; then
+            echo "Nothing new to commit"
+            exit 0
+          fi
+          label=$(ls -t assets | head -1)
+          git commit -q -m "Add PKI assets from $label"
+          git push
