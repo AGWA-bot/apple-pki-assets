@@ -72,16 +72,6 @@ EV_SECTIONS = {"system", "test-system"}
 VALID_DATE_CONSTRAINTS = 1 << 7
 VALID_POLICY_CONSTRAINTS = 1 << 9
 
-# Policy identifiers in a group's policy constraints (SecRevocationDb.h).
-VALID_POLICIES = {
-    0: "any",
-    1: "server_auth",
-    2: "client_auth",
-    3: "email",
-    4: "code_signing",
-    5: "time_stamping",
-}
-
 # The valid database stores dates as seconds since 2001-01-01 and uses these
 # values for "no limit".
 CF_EPOCH = datetime.datetime(2001, 1, 1, tzinfo=datetime.timezone.utc)
@@ -250,8 +240,10 @@ class ValidDatabase:
             blob = self.db.execute(
                 "SELECT policies FROM groups WHERE groupid=?", (groupid,)).fetchone()[0]
             if blob:
-                # A count followed by that many policy identifiers.
-                out["permitted_uses"] = [VALID_POLICIES[p] for p in blob[1:1 + blob[0]]]
+                # A count followed by that many signed 8-bit policy
+                # identifiers (SecValidPolicy in SecRevocationDb.h).
+                out["permitted_uses"] = [
+                    p - 256 if p > 127 else p for p in blob[1:1 + blob[0]]]
         return out
 
     @staticmethod

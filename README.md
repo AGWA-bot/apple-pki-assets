@@ -38,7 +38,7 @@ below.
 
 Each certificate is preceded by one line of JSON:
 
-    {"policy_oids":[],"ev_oids":["2.23.140.1.1"],"constraints":{"flags":513,"permitted_uses":["server_auth","client_auth"]}}
+    {"policy_oids":[],"ev_oids":["2.23.140.1.1"],"constraints":{"flags":513,"permitted_uses":[1,2]}}
     -----BEGIN CERTIFICATE-----
     ...
 
@@ -49,10 +49,20 @@ Each certificate is preceded by one line of JSON:
   `null` when it has none. `flags` is always present and is the database's raw
   bitmask for the CA. The other keys appear only when they apply and hold
   the data behind two of the flags: `issued_not_before`, `issued_not_after`
-  (certificates must be issued inside this window) and `permitted_uses` (from
-  `server_auth`, `client_auth`, `email`, `code_signing`, `time_stamping`).
-  Everything else, such as known-intermediates-only or allowlist, is read from
-  the flag bits.
+  (certificates must be issued inside this window) and `permitted_uses` (the
+  database's policy identifiers, listed below). Everything else, such as
+  known-intermediates-only or allowlist, is read from the flag bits.
+
+  `permitted_uses` values, as defined in Apple's `SecRevocationDb.h`:
+
+  | Value | Use |
+  |---|---|
+  | 0 | any |
+  | 1 | TLS server authentication |
+  | 2 | TLS client authentication |
+  | 3 | email protection |
+  | 4 | code signing |
+  | 5 | time stamping |
 
   Flag bits, as defined in Apple's `SecRevocationDb.c`:
 
