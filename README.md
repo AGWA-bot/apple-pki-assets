@@ -1,7 +1,7 @@
 # apple-pki-assets
 
 Apple's PKI trust assets (the root certificate trust store and related
-files), collected from three places by GitHub Actions workflows.
+files), collected from several places, mostly by GitHub Actions workflows.
 
 ## Trust store history (`security_certificates/`)
 
@@ -85,6 +85,27 @@ intermediate CAs are not represented, since only anchors are listed.
 
 `update_security_certificates.py` builds the snapshots, and the
 `update-security-certificates` workflow runs it daily to pick up new tags.
+
+## Archived root stores (`archived/`)
+
+The root stores Apple documents only as web pages, linked under "Archived
+Root Stores" on <https://support.apple.com/en-us/103272>: iOS 7 to 11 and
+OS X 10.9 (Mavericks) to macOS 10.13 (High Sierra).
+
+    archived/<os>/trusted.pem       "Trusted certificates"
+    archived/<os>/always_ask.pem    "Always Ask certificates"
+    archived/<os>/blocked.pem       "Blocked certificates"
+
+`<os>` is `ios-7` ... `ios-11` or `macos-10.9` ... `macos-10.13`. The files
+are plain PEM, sorted by SHA-256 fingerprint. **Only `trusted.pem` holds
+trust anchors.**
+
+The pages do not contain the certificates themselves, so each listed entry
+was looked up in a Certificate Transparency database: by SHA-256 fingerprint
+where the page gives one (iOS 10 and 11, macOS 10.12 and 10.13), otherwise by
+serial number and expiry date, narrowed by the other details on the page. Ten
+always-ask or blocked certificates that the database could not supply were
+taken from Apple's security_certificates sources and matched the same way.
 
 ## From Pallas (`pallas/`)
 
