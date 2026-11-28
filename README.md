@@ -101,11 +101,75 @@ are plain PEM, sorted by SHA-256 fingerprint. **Only `trusted.pem` holds
 trust anchors.**
 
 The pages do not contain the certificates themselves, so each listed entry
-was looked up in a Certificate Transparency database: by SHA-256 fingerprint
-where the page gives one (iOS 10 and 11, macOS 10.12 and 10.13), otherwise by
-serial number and expiry date, narrowed by the other details on the page. Ten
-always-ask or blocked certificates that the database could not supply were
-taken from Apple's security_certificates sources and matched the same way.
+was looked up in a Certificate Transparency (CT) database and matched against
+the details the page gives. All 2,268 entries on the ten pages were matched.
+
+### What each page describes
+
+Each page documents the last trust store of that OS line, not the one it
+launched with. Seven pages state a trust store version:
+
+| Directory | Page | Trust store version |
+|---|---|---|
+| `ios-7` | iOS 7.1.2 | 2014060300 |
+| `ios-8` | iOS 8 | 2015051300 |
+| `ios-9` | iOS 9 | 2015111600 |
+| `ios-10` | iOS 10 | 2016102100 |
+| `ios-11` | iOS 11 | 2018040200 |
+| `macos-10.9` | OS X 10.9.4 Mavericks | not stated |
+| `macos-10.10` | OS X 10.10 Yosemite | not stated (files identical to `ios-8`) |
+| `macos-10.11` | OS X 10.11 El Capitan | not stated |
+| `macos-10.12` | macOS Sierra | 2016102100 |
+| `macos-10.13` | macOS High Sierra | 2018040200 |
+
+The "Published Date" printed on the pages (2023 to 2025) is when the support
+article was last edited, not the date of the store.
+
+### Problems in the pages and how they were handled
+
+**Six pages have no fingerprint.** Where a fingerprint is given (828 entries)
+the certificate is looked up by it and the match is exact. Otherwise (1,440
+entries) it is looked up by serial number and expiry date, and the candidates
+are narrowed using what the page shows: signature algorithm, key size, key
+type and, on the two text-format pages, the start date.
+
+**Serial number and expiry are not unique.** Several CAs issued roots that
+share both, for example the Thawte roots (serial 0 or 1, expiring at the end
+of 2020), Comodo's AAA, Secure and Trusted Certificate Services, the Go Daddy
+and Starfield G2 roots, and the two T-TeleSec GlobalRoots. For 73 entries the
+candidates were told apart by name: the full subject on the text-format
+pages, the certificate and issuer names on the table pages.
+
+**One collision that the page cannot resolve.** "Certum Trusted Network CA"
+(serial 0444C0) matches two certificates that agree in every field the table
+pages show: the real root, and one with the same name, serial, dates, key
+size and algorithm but an extra `OU=Development Certificate` and a different
+key. On iOS 8 and 9 and OS X 10.10 and 10.11 the one chosen is the one that
+the later pages list by fingerprint (`5C58468D...`). This assumes those four
+releases trusted the same Certum root as their successors.
+
+**A look-alike excluded by key size.** "TWCA Root Certification Authority"
+(serial 01) also matches two certificates with the same subject, serial and
+expiry. The pages list RSA 2048 with SHA-1, which only the real root
+(`BFD88FE1...`) satisfies; the other is RSA 4096 with SHA-256. Matching on
+serial and expiry alone would wrongly include it.
+
+**Wrong details on the OS X 10.9 page.** At least two entries there (the EBG
+and NetLock Arany roots) show the extensions of a different certificate; the
+NetLock entry carries Network Solutions' key identifier and CRL address. The
+serial, dates and subject are right. The subject key identifier on the page
+is therefore used only to choose between otherwise equal candidates, never to
+reject one.
+
+**A duplicated entry.** The iOS 7 and OS X 10.9 pages list the blocked
+"DigiNotar Cyber CA" (serial 07270FF9) twice with identical details. It is one
+certificate, so those two `blocked.pem` files have 15 certificates for 16
+listed entries.
+
+**Certificates that do not parse.** A few blocked certificates, including
+`*.google.com`, are rejected by a strict X.509 parser. They are included
+as-is; where one is listed without a fingerprint it was matched through a
+later page that lists the same serial and expiry with one.
 
 ## From Pallas (`pallas/`)
 
