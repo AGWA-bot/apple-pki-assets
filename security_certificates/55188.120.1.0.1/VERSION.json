@@ -1,6 +1,7 @@
 {
   "format": 1,
   "security_certificates": "55188.120.1.0.1",
+  "timestamp": "2021-04-28T21:42:55Z",
   "trust_store_version": 2021021100,
   "valid_db": {
     "generation": null,
@@ -9,6 +10,7 @@
   "source": {
     "repository": "https://github.com/apple-oss-distributions/security_certificates",
     "tag": "security_certificates-55188.120.1.0.1",
-    "commit": "f6774ff0840f35afce584a8f1340143481d69b9f"
+    "commit": "f6774ff0840f35afce584a8f1340143481d69b9f",
+    "published": "2021-10-06T05:36:47Z"
   }
 }

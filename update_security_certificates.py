@@ -5,7 +5,8 @@ For every tag of the security_certificates repository that is not yet present,
 this writes a directory
 
     security_certificates/<version>/
-        VERSION.json        trust store version, valid database version, source
+        VERSION.json        timestamp, trust store version, valid database
+                            version, source
         system.pem          certificates/roots
         platform.pem        certificates/platform
         custom.pem          certificates/custom
@@ -122,16 +123,27 @@ def remote_tags(repository):
 
 
 def checkout_tag(repository, tag, dest):
-    """Extracts the tree of one tag into dest and returns its commit id."""
+    """Extracts the tree of one tag into dest.
+
+    Returns the commit id, the commit's author date (when Apple produced the
+    source) and its committer date (when it was published to the repository).
+    """
     with tempfile.TemporaryDirectory() as gitdir:
         git("init", "-q", "--bare", gitdir)
         git("fetch", "-q", "--depth", "1", repository,
             "refs/tags/%s:refs/tags/%s" % (tag, tag), cwd=gitdir)
         commit = git("rev-list", "-n", "1", tag, cwd=gitdir).strip()
+        authored, published = git(
+            "show", "-s", "--format=%at %ct", commit, cwd=gitdir).split()
         archive = os.path.join(gitdir, "tree.tar")
         git("archive", "-o", archive, tag, cwd=gitdir)
         subprocess.run(["tar", "-xf", archive, "-C", dest], check=True)
-    return commit
+    return commit, utc_timestamp(int(authored)), utc_timestamp(int(published))
+
+
+def utc_timestamp(seconds):
+    when = datetime.datetime.fromtimestamp(seconds, datetime.timezone.utc)
+    return when.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def read_certificate(path):
@@ -267,8 +279,9 @@ def pem(der):
     return "-----BEGIN CERTIFICATE-----\n%s\n-----END CERTIFICATE-----\n" % "\n".join(lines)
 
 
-def build(tree, version, tag, commit, repository, out_dir):
+def build(tree, version, tag, source, repository, out_dir):
     """Writes the snapshot directory for one extracted source tree."""
+    commit, authored, published = source
     certificates_dir = os.path.join(tree, "certificates")
 
     asset_version = read_plist(tree, "config/AssetVersion.plist",
@@ -371,9 +384,15 @@ def build(tree, version, tag, commit, repository, out_dir):
     version_info = {
         "format": FORMAT,
         "security_certificates": version,
+        "timestamp": authored,
         "trust_store_version": trust_store_version,
         "valid_db": {"generation": valid_generation, "version": valid_version},
-        "source": {"repository": repository, "tag": tag, "commit": commit},
+        "source": {
+            "repository": repository,
+            "tag": tag,
+            "commit": commit,
+            "published": published,
+        },
     }
     with open(os.path.join(tmp_dir, "VERSION.json"), "w") as f:
         json.dump(version_info, f, indent=2)
@@ -429,8 +448,8 @@ def main():
         if os.path.exists(os.path.join(out_dir, "VERSION.json")) and not args.rebuild:
             continue
         with tempfile.TemporaryDirectory() as tree:
-            commit = checkout_tag(args.repository, tags[version], tree)
-            counts = build(tree, version, tags[version], commit, args.repository, out_dir)
+            source = checkout_tag(args.repository, tags[version], tree)
+            counts = build(tree, version, tags[version], source, args.repository, out_dir)
         added.append(version)
         print("%s: %s" % (version, ", ".join("%s=%d" % item for item in counts.items())))
 

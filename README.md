@@ -17,7 +17,10 @@ the newest trust store.
     security_certificates/<version>/<section>.pem
 
 `VERSION.json` gives the trust store version, the valid database generation
-and version, and the source tag and commit.
+and version, and the source tag and commit. Its `timestamp` is the author
+date of that commit, which is when Apple produced the source;
+`source.published` is when the commit was published to the repository, which
+for older releases is years later.
 
 | File | Contents |
 |---|---|
