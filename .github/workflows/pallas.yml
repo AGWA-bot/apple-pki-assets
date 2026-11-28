@@ -1,0 +1,43 @@
+# Downloads the PKI trust assets Apple currently serves over the air (via
+# Pallas, its asset server) and commits them.
+name: download-pallas-assets
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: macospki/go.mod
+          cache-dependency-path: macospki/go.sum
+      - name: Build
+        run: go build -C macospki -o "$RUNNER_TEMP/macospki" .
+      - name: Download
+        run: |
+          # Start clean so the directory mirrors what is served right now;
+          # earlier assets stay in the git history.
+          rm -rf pallas
+          "$RUNNER_TEMP/macospki" -o pallas \
+            -types com.apple.MobileAsset.PKITrustStore,com.apple.MobileAsset.PKITrustSupplementals
+          # The listings carry per-request nonces. Drop them so a run only
+          # produces a commit when the assets themselves change.
+          for f in pallas/*/assets.json; do
+            jq 'del(.Nonce, .PallasNonce, .SessionId)' "$f" > "$f.tmp"
+            mv "$f.tmp" "$f"
+          done
+      - name: Commit
+        run: |
+          git config user.name "AGWA-bot"
+          git config user.email "326252740+AGWA-bot@users.noreply.github.com"
+          git add -A pallas
+          if git diff --cached --quiet; then
+            echo "No change in the assets served by Pallas"
+            exit 0
+          fi
+          git commit -q -m "Update PKI assets from Pallas"
+          git pull -q --rebase
+          git push
