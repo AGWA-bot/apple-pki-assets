@@ -14,7 +14,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version-file: macospki/go.mod
+          # Binaries from the Go version named in go.mod lack a load command
+          # that current macOS requires, so build with the latest release.
+          go-version: stable
           cache-dependency-path: macospki/go.sum
       - name: Build
         run: go build -C macospki -o "$RUNNER_TEMP/macospki" .
